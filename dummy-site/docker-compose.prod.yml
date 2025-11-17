@@ -1,0 +1,16 @@
+services:
+  wordpress:
+    labels:
+      - "traefik.enable=true"
+      # HTTPS
+      - "traefik.http.routers.${SITE_NAME}-secure.rule=Host(`${WORDPRESS_DOMAIN}`)"
+      - "traefik.http.routers.${SITE_NAME}-secure.entrypoints=websecure"
+      - "traefik.http.routers.${SITE_NAME}-secure.tls=true"
+      - "traefik.http.routers.${SITE_NAME}-secure.tls.certresolver=letsencrypt"
+      - "traefik.http.services.${SITE_NAME}.loadbalancer.server.port=80"
+      # HTTP -> HTTPS redirect
+      - "traefik.http.routers.${SITE_NAME}.rule=Host(`${WORDPRESS_DOMAIN}`)"
+      - "traefik.http.routers.${SITE_NAME}.entrypoints=web"
+      - "traefik.http.routers.${SITE_NAME}.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"

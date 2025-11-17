@@ -1,0 +1,8 @@
+services:
+  wordpress:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_global"
+      - "traefik.http.routers.${SITE_NAME}.rule=Host(`${WORDPRESS_DOMAIN}`)"
+      - "traefik.http.routers.${SITE_NAME}.entrypoints=web"
+      - "traefik.http.services.${SITE_NAME}.loadbalancer.server.port=80"

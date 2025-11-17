@@ -1,0 +1,60 @@
+services:
+  wordpress:
+    image: wordpress:latest
+    container_name: ${SITE_NAME}_wordpress
+    depends_on:
+      - db
+    restart: unless-stopped
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+    volumes:
+      - ./wordpress_data:/var/www/html
+    networks:
+      - wp_network
+      - traefik_global
+
+  db:
+    image: mariadb:11.3
+    container_name: ${SITE_NAME}_db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${WORDPRESS_DB_NAME}
+      MARIADB_USER: ${WORDPRESS_DB_USER}
+      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+    volumes:
+      - ./db_data:/var/lib/mysql
+    networks:
+      - wp_network
+      - traefik_global
+
+  db_backup:
+    image: tiredofit/db-backup:latest
+    container_name: ${SITE_NAME}_db_backup
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_TYPE: mariadb
+      DB_HOST: db
+      DB_NAME: ${WORDPRESS_DB_NAME}
+      DB_USER: ${WORDPRESS_DB_USER}
+      DB_PASS: ${WORDPRESS_DB_PASSWORD}
+      DB_DUMP_FREQ: 1440
+      DB_CLEANUP_TIME: 10080
+      COMPRESSION: gzip
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./db_backups:/backup
+    networks:
+      - wp_network
+      - traefik_global
+
+networks:
+  wp_network:
+    driver: bridge
+  traefik_global:
+    external: true

@@ -1,0 +1,25 @@
+services:
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik_global
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    networks:
+      - traefik_global
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_global
+    restart: unless-stopped
+    networks:
+      - traefik_global
+
+networks:
+  traefik_global:
+    external: true
+    name: traefik_global
